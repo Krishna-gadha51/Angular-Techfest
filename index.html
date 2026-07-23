@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html ng-app="techfest360">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="node_modules/angular/angular.min.js"></script>
+    <script src="js/app.js"></script>
+    <title>TechFest Event Registration</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body ng-controller="eventcontroller">
+    <div class="box">
+        <h1>{{eventname}}</h1>
+        <input type="text" ng-model="eventname">
+
+        <p ng-class="{
+    'green': totalparticipants > 100,
+    'red': totalparticipants < 100,
+    'grey': totalparticipants == 100
+}">
+            <b>Total Participants:</b> {{totalparticipants}}
+        </p>
+        <input type="number" ng-model="totalparticipants">
+        <button ng-click="totalparticipants = totalparticipants + 1">
+            Add Participants
+        </button>
+
+        <p ng-style="{
+            'color': organizercolor,
+            'font-size': '20px',
+            'font-weight':'bold'
+        }"><b>Organizer:</b>{{organizername}}</p>
+        <input type="text" ng-model="organizercolor">
+
+
+        <h2>Participant List</h2>
+
+        <button ng-click="showparticipants = !showparticipants">
+            Show/Hide Participants
+        </button>
+
+        <ul ng-show="showparticipants">
+            <li ng-repeat="p in participants">
+                {{p.name}} - {{p.email}}
+            </li>
+        </ul>
+    </div>
+
+
+    <hr>
+    <h2>Filter Demo</h2>
+    <p>Uppercase:{{eventname | uppercase}}</p>
+    <p>Lowercase:{{eventname | lowercase}}</p>
+    <p>Currency:{{registrationfee | currency}}</p>
+    <p>Date: {{today | date: 'dd/MM/yyyy'}}</p>
+    <p>Number: {{registrationfee | number:2}}</p>
+    <hr>
+
+    <h2>Selected Category</h2>
+    <label>Select Category</label>
+
+    <select ng-model="selectedCategory" ng-options="category for category in categories">
+    </select>
+
+    <p>Selected Category:{{selectedCategory}}</p>
+
+    <hr>
+
+
+    <h2>Category Info</h2>
+
+    <div ng-switch="selectedCategory">
+
+        <div ng-switch-when="AI">
+            <h3>Artificial Intelligence</h3>
+            <p>Artificial Intelligence (AI) enables machines to learn,
+                 reason, and perform tasks that typically require human intelligence.</p>
+        </div>
+
+        <div ng-switch-when="Web Development">
+            <h3>Web Development</h3>
+            <p>Web development is the process of building and
+                 maintaining websites and web applications.</p>
+        </div>
+
+        <div ng-switch-when="Cyber Security">
+            <h3>Cyber Security</h3>
+            <p>Bring your own Kali Linux environment.</p>
+        </div>
+
+        <div ng-switch-when="Cloud Computing">
+            <h3>Cloud Computing</h3>
+            <p>Department of Cloud Computing</p>
+        </div>
+
+        <div ng-switch-when="Robotics">
+            <h3>Robotics</h3>
+            <p>Department of Robotics</p>
+        </div>
+
+        <div ng-switch-when="IoT">
+            <h3>Internet of Things</h3>
+            <p>Department of IoT</p>
+        </div>
+
+        <div ng-switch-default>
+            <h3>Select a Category</h3>
+            <p>Standard track guidelines apply.</p>
+        </div>
+
+    </div>
+
+
+    <hr>
+    <h2>ng-init Demo</h2>
+    <div ng-init="eventcode = 'TF2026'; venue = 'Main Auditorium' ">
+
+        <p>Event code: {{eventcode}}</p>
+        <p>Venue: {{venue}}</p>
+
+    </div>
+
+    <hr>
+    <h2>ng-disabled Demo</h2>
+    <button ng-click="allowRegistration()">Enable Registration</button>
+    <br><br>
+
+    <button ng-disabled="isDisabled">Confirm Registration</button>
+
+
+    <hr>
+    <h2>ng-readonly Demo</h2>
+    <label>Event Id</label>
+    <br><br>
+    <input type="text" ng-model="eventId" ng-readonly="isReadOnly">
+    <br><br>
+    <button ng-click="toogleReadOnly()">
+        toggle readonly
+    </button>
+    <p>ReadOnly Status:{{isReadOnly}}</p>
+
+
+    <hr>
+    <h2>Participant Registration</h2>
+    <form name="registrationForm" novalidate ng-submit="registerparticipant()">
+
+        <label>Participant Name</label>
+
+        <input
+            type="text"
+            name="participantName"
+            ng-model="participant.name"
+            required
+            ng-minlength="3"
+            ng-maxlength="20">
+
+        <p ng-show="registrationForm.participantName.$touched && registrationForm.participantName.$invalid" style="color:red">Participant Name is Required</p>
+
+        <p ng-show="registrationForm.participantName.$touched && registrationForm.participantName.$error.minlength" style="color:red">Minimum 3 Characters Required</p>
+
+        <p ng-show="registrationForm.participantName.$touched && registrationForm.participantName.$error.maxlength" style="color:red">
+            Maximum 20 Characters Allowed
+        </p>
+
+        <br><br>
+
+        <label>Email</label>
+        <input type="email" name="participantEmail" ng-model="participant.email" required ng-pattern="/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/">
+        <p ng-show="registrationForm.participantEmail.$touched && registrationForm.participantEmail.$error.required" style="color:red">Email is Required</p>
+        <p ng-show="registrationForm.participantEmail.$touched && registrationForm.participantEmail.$error.pattern" style="color:red">Enter a Valid Email Address</p>
+
+        <br><br>
+
+        <label>Phone</label>
+
+        <input
+            type="text"
+            name="participantPhone"
+            ng-model="participant.phone"
+            required
+            ng-minlength="10"
+            ng-maxlength="10"
+            ng-pattern="/^[0-9]+$/">
+
+        <p ng-show="registrationForm.participantPhone.$touched && registrationForm.participantPhone.$error.required" style="color:red">Phone Number is Required</p>
+        <p ng-show="registrationForm.participantPhone.$touched && registrationForm.participantPhone.$error.minlength" style="color:red">Phone Number should contain 10 digits</p>
+        <p ng-show="registrationForm.participantPhone.$touched && registrationForm.participantPhone.$error.maxlength" style="color:red">Phone Number should contain only 10 digits</p>
+        <p ng-show="registrationForm.participantPhone.$touched && registrationForm.participantPhone.$error.pattern" style="color:red">Only Numbers are Allowed</p>
+        <br><br>
+
+        <label>Category</label>
+        <select ng-model="participant.category" ng-options="category for category in categories">
+            <option value="">Select Category</option>
+        </select>
+        <br><br>
+
+        <button type="submit" ng-disabled="registrationForm.$invalid">Register</button>
+    </form>
+
+
+    <hr>
+    <h2>Form Status</h2>
+    <p>Valid: {{registrationForm.$valid}}</p>
+
+    <p>Invalid: {{registrationForm.$invalid}}</p>
+
+    <p>Pristine: {{registrationForm.$pristine}}</p>
+
+    <p>Dirty: {{registrationForm.$dirty}}</p>
+
+    <p>Participant Name touched: {{registrationForm.participantName.$touched}}</p>
+    <p>Participant Name valid: {{registrationForm.participantName.$valid}}</p>
+    <p>Participant Name invalid: {{registrationForm.participantName.$invalid}}</p>
+    <p>Participant Name error required:{{registrationForm.participantName.$error.required || false}}</p>
+    <p>Participant Name Minlength: {{registrationForm.participantName.$error.minlength}}</p>
+    <p>Participant Name Maxlength: {{registrationForm.participantName.$error.maxlength}}</p>
+
+
+     
+    <p>Participant Phone touched : {{registrationForm.participantPhone.$touched}}</p>
+    <p>Participant Phone valid : {{registrationForm.participantPhone.$valid}}</p>
+    <p>Participant Phone invalid : {{registrationForm.participantPhone.$invalid}}</p>
+    <p>Participant Phone error required :{{registrationForm.participantPhone.$error.required}}</p>
+    <p>Participant Phone error minlength :{{registrationForm.participantPhone.$error.minlength}}</p>
+    <p>Participant Phone error maxlength :{{registrationForm.participantPhone.$error.maxlength}}</p>
+    <p>Participant Phone error pattern :{{registrationForm.participantPhone.$error.pattern}}</p>
+
+    
+    <p>Participant Email touched : {{registrationForm.participantEmail.$touched}}</p>
+    <p>Participant Email valid : {{registrationForm.participantEmail.$valid}}</p>
+    <p>Participant Email invalid : {{registrationForm.participantEmail.$invalid}}</p>
+    <p>Participant Email error required :{{registrationForm.participantEmail.$error.required}}</p>
+    <p>Participant Email error pattern :{{registrationForm.participantEmail.$error.pattern}}</p>
+
+
+    <hr>
+    <h2>Registered Participants</h2>
+    <table border="1">
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+        </tr>
+        <tr ng-repeat="p in participants">
+            <td>{{p.name}}</td>
+            <td>{{p.email | lowercase}}</td>
+        </tr>
+    </table>
+
+</body>
+
+</html>
